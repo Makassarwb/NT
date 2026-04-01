@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Pribadi - Sistem Pengingat Terjadwal</title>
+    
+    <style>
+        /* ============================================
+           MODERN GLASSMORPHISM DESIGN SYSTEM
+           ============================================ */
+        
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            
+            --bg-gradient-1: #667eea;
+            --bg-gradient-2: #764ba2;
+            --bg-gradient-3: #f093fb;
+            --bg-gradient-4: #f5576c;
+            
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-animation::before,
+        .bg-animation::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .bg-animation::before {
+            width: 400px;
+            height: 400px;
+            background: var(--bg-gradient-4);
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        
+        .bg-animation::after {
+            width: 300px;
+            height: 300px;
+            background: var(--secondary);
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+        
+        /* ============================================
+           GLASSMORPHISM COMPONENTS
+           ============================================ */
+        
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 40px rgba(31, 38, 135, 0.2);
+        }
+        
+        /* ============================================
+           HEADER & NAVIGATION
+           ============================================ */
+        
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        
+        .nav-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 12px;
+            padding: 4px;
+            min-width: max-content;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* ============================================
+           CONTAINER & LAYOUT
+           ============================================ */
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+        
+        /* ============================================
+           HORIZONTAL SCROLLING SECTIONS
+           ============================================ */
+        
+        .scroll-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding: 20px 10px;
+            margin: 0 -10px;
+            display: flex;
+            gap: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.5) transparent;
+        }
+        
+        .scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+        }
+        
+        .scroll-item {
+            scroll-snap-align: start;
+            flex: 0 0 auto;
+            min-width: 300px;
+            max-width: 350px;
+        }
+        
+        /* ============================================
+           DASHBOARD CARDS
+           ============================================ */
+        
+        .dashboard-card {
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+        
+        .card-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        
+        .card-icon-wrapper.success {
+            background: linear-gradient(135deg, #34d399, var(--secondary));
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .card-icon-wrapper.warning {
+            background: linear-gradient(135deg, #fbbf24, var(--warning));
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .card-icon-wrapper.danger {
+            background: linear-gradient(135deg, #f87171, var(--danger));
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .card-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        /* ============================================
+           QUICK EDIT DASHBOARD
+           ============================================ */
+        
+        .quick-edit-card {
+            padding: 20px;
+            min-width: 320px;
+        }
+        
+        .quick-edit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .quick-edit-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+        
+        .quick-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .quick-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s;
+        }
+        
+        .quick-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        
+        .quick-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .quick-btn-income {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+        }
+        
+        .quick-btn-expense {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+        
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* ============================================
+           SCHEDULED REMINDER CARDS
+           ============================================ */
+        
+        .scheduled-reminder-card {
+            padding: 20px;
+            min-width: 320px;
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+        
+        .scheduled-reminder-card.urgent {
+            border-left-color: var(--danger);
+        }
+        
+        .scheduled-reminder-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .scheduled-reminder-card.success {
+            border-left-color: var(--secondary);
+        }
+        
+        .scheduled-reminder-card.sent {
+            opacity: 0.7;
+            border-left-color: var(--text-light);
+        }
+        
+        .reminder-status-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .reminder-status-badge.pending {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+        
+        .reminder-status-badge.sent {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        
+        .reminder-status-badge.failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .scheduled-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            padding-right: 80px;
+        }
+        
+        .scheduled-datetime {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        
+        .scheduled-countdown {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .scheduled-countdown.urgent {
+            color: var(--danger);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .scheduled-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            background: rgba(0,0,0,0.03);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .scheduled-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-icon-small {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        .btn-icon-small:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .btn-icon-small.delete:hover {
+            background: var(--danger);
+        }
+        
+        .btn-icon-small.test:hover {
+            background: var(--info);
+        }
+        
+        /* ============================================
+           ADD BUTTON CARD
+           ============================================ */
+        
+        .add-reminder-card {
+            padding: 24px;
+            min-width: 320px;
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 200px;
+        }
+        
+        .add-reminder-card:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: scale(1.02);
+        }
+        
+        .add-reminder-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            transition: transform 0.3s;
+        }
+        
+        .add-reminder-card:hover .add-reminder-icon {
+            transform: scale(1.1) rotate(90deg);
+        }
+        
+        .add-reminder-text {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+        
+        .add-reminder-subtext {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-align: center;
+        }
+        
+        /* ============================================
+           MODAL STYLES
+           ============================================ */
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            max-width: 550px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+        
+        .modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(129,140,248,0.05));
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(0,0,0,0.05);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        .modal-body {
+            padding: 28px;
+        }
+        
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: rgba(0,0,0,0.02);
+        }
+        
+        /* ============================================
+           FORM ELEMENTS
+           ============================================ */
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .form-hint {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+        
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(0,0,0,0.05);
+            color: var(--text-secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.875rem;
+        }
+        
+        /* ============================================
+           NOTIFICATION
+           ============================================ */
+        
+        .notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 400px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: rgba(16, 185, 129, 0.95);
+        }
+        
+        .notification.error {
+            background: rgba(239, 68, 68, 0.95);
+        }
+        
+        .notification.info {
+            background: rgba(99, 102, 241, 0.95);
+        }
+        
+        .notification.warning {
+            background: rgba(245, 158, 11, 0.95);
+        }
+        
+        /* ============================================
+           SECTIONS
+           ============================================ */
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        /* List Items */
+        .item-list {
+            list-style: none;
+        }
+        
+        .item {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .item.completed {
+            opacity: 0.6;
+            background: rgba(241, 245, 249, 0.8);
+        }
+        
+        .item.completed .item-text {
+            text-decoration: line-through;
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary-light);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .custom-checkbox:hover {
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .custom-checkbox.checked {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .custom-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Toggle Switch */
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle.active {
+            background: var(--primary);
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .toggle.active .toggle-slider {
+            transform: translateX(24px);
+        }
+        
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .logo {
+                justify-content: center;
+                font-size: 1.5rem;
+            }
+            
+            .scroll-item {
+                min-width: 280px;
+                max-width: 300px;
+            }
+            
+            .card-value {
+                font-size: 1.8rem;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal {
+                margin: 10px;
+                max-height: 95vh;
+            }
+        }
+        
+        /* Status Indicators */
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        .status-dot.active {
+            background: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+            animation: blink 2s infinite;
+        }
+        
+        .status-dot.inactive {
+            background: var(--text-light);
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Next Reminder Banner */
+        .next-reminder-banner {
+            background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(129,140,248,0.1));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .next-reminder-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .next-reminder-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        
+        .next-reminder-text h4 {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .next-reminder-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .next-reminder-time {
+            text-align: right;
+        }
+        
+        .next-reminder-time .time {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        .next-reminder-time .date {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+    
+    <!-- Header -->
+    <header class="glass">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📝</div>
+                <span>Catatan Pribadi</span>
+            </div>
+            <nav class="nav-container">
+                <div class="nav-menu">
+                    <button class="nav-btn active" onclick="showSection('dashboard')">
+                        <span>📊</span> Dashboard
+                    </button>
+                    <button class="nav-btn" onclick="showSection('scheduled')">
+                        <span>⏰</span> Pengingat
+                    </button>
+                    <button class="nav-btn" onclick="showSection('finance')">
+                        <span>💰</span> Keuangan
+                    </button>
+                    <button class="nav-btn" onclick="showSection('routine')">
+                        <span>✅</span> Rutinitas
+                    </button>
+                    <button class="nav-btn" onclick="showSection('needs')">
+                        <span>🛒</span> Kebutuhan
+                    </button>
+                    <button class="nav-btn" onclick="showSection('memo')">
+                        <span>📋</span> Memo
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ============================================
+             DASHBOARD SECTION
+             ============================================ -->
+        <section id="dashboard" class="section active">
+            <!-- Next Scheduled Reminder Banner -->
+            <div class="next-reminder-banner" id="nextReminderBanner" style="display: none;">
+                <div class="next-reminder-info">
+                    <div class="next-reminder-icon">⏰</div>
+                    <div class="next-reminder-text">
+                        <h4>Pengingat Berikutnya</h4>
+                        <p id="nextReminderTitle">-</p>
+                    </div>
+                </div>
+                <div class="next-reminder-time">
+                    <div class="time" id="nextReminderTime">--:--</div>
+                    <div class="date" id="nextReminderDate">-</div>
+                </div>
+            </div>
+
+            <!-- Quick Edit Finance -->
+            <div class="scroll-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>⚡</span> Input Cepat Keuangan
+                    </h2>
+                </div>
+                <div class="scroll-container">
+                    <div class="scroll-item">
+                        <div class="glass-card quick-edit-card">
+                            <div class="quick-edit-header">
+                                <span class="quick-edit-title">💵 Pemasukan</span>
+                            </div>
+                            <div class="quick-input-group">
+                                <input type="number" id="quickIncomeAmount" class="quick-input" placeholder="Jumlah (Rp)">
+                            </div>
+                            <input type="text" id="quickIncomeNote" class="quick-input mb-4" placeholder="Keterangan...">
+                            <button class="quick-btn quick-btn-income" onclick="quickAddIncome()" style="width: 100%; justify-content: center;">
+                                <span>➕</span> Tambah Pemasukan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card quick-edit-card">
+                            <div class="quick-edit-header">
+                                <span class="quick-edit-title">💸 Pengeluaran</span>
+                            </div>
+                            <div class="quick-input-group">
+                                <input type="number" id="quickExpenseAmount" class="quick-input" placeholder="Jumlah (Rp)">
+                            </div>
+                            <input type="text" id="quickExpenseNote" class="quick-input mb-4" placeholder="Keterangan...">
+                            <button class="quick-btn quick-btn-expense" onclick="quickAddExpense()" style="width: 100%; justify-content: center;">
+                                <span>➖</span> Tambah Pengeluaran
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper success">
+                                    <span>💰</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardIncome">Rp 0</div>
+                            <div class="card-label">Total Pemasukan</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper danger">
+                                    <span>💸</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardExpense">Rp 0</div>
+                            <div class="card-label">Total Pengeluaran</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper">
+                                    <span>🏦</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardBalance">Rp 0</div>
+                            <div class="card-label">Saldo Saat Ini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="scroll-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📋</span> Ringkasan Hari Ini
+                    </h2>
+                </div>
+                <div class="scroll-container">
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper success">
+                                    <span>✅</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardRoutine">0/0</div>
+                            <div class="card-label">Rutinitas Selesai</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper warning">
+                                    <span>🛒</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardNeeds">0</div>
+                            <div class="card-label">Kebutuhan Belum Dibeli</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-item">
+                        <div class="glass-card dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon-wrapper" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">
+                                    <span>📧</span>
+                                </div>
+                            </div>
+                            <div class="card-value" id="dashboardScheduled">0</div>
+                            <div class="card-label">Pengingat Terjadwal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SCHEDULED REMINDERS SECTION
+             ============================================ -->
+        <section id="scheduled" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span>⏰</span> Pengingat Terjadwal Email
+                </h2>
+                <button class="btn btn-primary" onclick="openScheduledModal()">
+                    <span>➕</span> Buat Pengingat Baru
+                </button>
+            </div>
+            
+            <div class="scroll-container" id="scheduledRemindersList" style="flex-wrap: wrap; height: auto;">
+                <!-- Dynamic content -->
+            </div>
+        </section>
+
+        <!-- ============================================
+             FINANCE SECTION
+             ============================================ -->
+        <section id="finance" class="section">
+            <h2 class="section-title">
+                <span>💰</span> Detail Keuangan
+            </h2>
+            <div class="glass-card" style="padding: 24px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 16px; color: var(--text-primary);">Riwayat Transaksi</h3>
+                <ul class="item-list" id="financeList">
+                    <li class="empty-state">
+                        <div class="empty-state-icon">💰</div>
+                        <p>Belum ada transaksi</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============================================
+             ROUTINE SECTION
+             ============================================ -->
+        <section id="routine" class="section">
+            <h2 class="section-title">
+                <span>✅</span> Rutinitas Harian
+            </h2>
+            <div class="glass-card" style="padding: 24px; margin-bottom: 20px;">
+                <form id="routineForm" onsubmit="addRoutine(event)" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <input type="text" id="routineName" class="form-input" placeholder="Nama kegiatan..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>➕</span> Tambah Rutinitas
+                    </button>
+                </form>
+                <ul class="item-list" id="routineList">
+                    <li class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p>Belum ada kegiatan</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============================================
+             NEEDS SECTION
+             ============================================ -->
+        <section id="needs" class="section">
+            <h2 class="section-title">
+                <span>🛒</span> Daftar Kebutuhan
+            </h2>
+            <div class="glass-card" style="padding: 24px; margin-bottom: 20px;">
+                <form id="needsForm" onsubmit="addNeed(event)" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <input type="text" id="needName" class="form-input" placeholder="Nama item..." required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="needCategory" class="form-input" placeholder="Kategori (opsional)">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>➕</span> Tambah Kebutuhan
+                    </button>
+                </form>
+                <ul class="item-list" id="needsList">
+                    <li class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <p>Belum ada kebutuhan</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============================================
+             MEMO SECTION
+             ============================================ -->
+        <section id="memo" class="section">
+            <h2 class="section-title">
+                <span>📋</span> Memo Catatan
+            </h2>
+            <div class="glass-card" style="padding: 24px; margin-bottom: 20px;">
+                <form id="memoForm" onsubmit="addMemo(event)" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <input type="text" id="memoTitle" class="form-input" placeholder="Judul memo..." required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="memoContent" class="form-textarea" placeholder="Isi catatan..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>💾</span> Simpan Memo
+                    </button>
+                </form>
+                <div id="memoList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Belum ada memo</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================
+         MODALS
+         ============================================ -->
+    
+    <!-- Add Scheduled Reminder Modal -->
+    <div class="modal-overlay" id="scheduledModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">⏰ Buat Pengingat Terjadwal</h3>
+                <button class="modal-close" onclick="closeScheduledModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="scheduledForm" onsubmit="saveScheduledReminder(event)">
+                    <div class="form-group">
+                        <label class="form-label">Judul Pengingat *</label>
+                        <input type="text" id="schTitle" class="form-input" placeholder="Contoh: Bayar Tagihan Listrik" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal *</label>
+                            <input type="date" id="schDate" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jam *</label>
+                            <input type="time" id="schTime" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Isi Pesan Email *</label>
+                        <textarea id="schMessage" class="form-textarea" placeholder="Pesan yang akan dikirim ke email..." required></textarea>
+                        <div class="form-hint">Pesan ini akan dikirim otomatis ke email Anda pada waktu yang ditentukan</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tipe Pengingat</label>
+                        <select id="schType" class="form-select">
+                            <option value="normal">🔵 Normal</option>
+                            <option value="important">🟡 Penting</option>
+                            <option value="urgent">🔴 Mendesak</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pengulangan (Opsional)</label>
+                        <select id="schRepeat" class="form-select">
+                            <option value="never">Tidak diulang</option>
+                            <option value="daily">Setiap Hari</option>
+                            <option value="weekly">Setiap Minggu</option>
+                            <option value="monthly">Setiap Bulan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-footer" style="padding: 0; border: none; margin-top: 24px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeScheduledModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>📧</span> Jadwalkan Pengingat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Scheduled Modal -->
+    <div class="modal-overlay" id="editScheduledModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">✏️ Edit Pengingat</h3>
+                <button class="modal-close" onclick="closeEditScheduledModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editScheduledForm" onsubmit="updateScheduledReminder(event)">
+                    <input type="hidden" id="editSchId">
+                    <div class="form-group">
+                        <label class="form-label">Judul Pengingat *</label>
+                        <input type="text" id="editSchTitle" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal *</label>
+                            <input type="date" id="editSchDate" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jam *</label>
+                            <input type="time" id="editSchTime" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Isi Pesan Email *</label>
+                        <textarea id="editSchMessage" class="form-textarea" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tipe Pengingat</label>
+                        <select id="editSchType" class="form-select">
+                            <option value="normal">🔵 Normal</option>
+                            <option value="important">🟡 Penting</option>
+                            <option value="urgent">🔴 Mendesak</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pengulangan</label>
+                        <select id="editSchRepeat" class="form-select">
+                            <option value="never">Tidak diulang</option>
+                            <option value="daily">Setiap Hari</option>
+                            <option value="weekly">Setiap Minggu</option>
+                            <option value="monthly">Setiap Bulan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-footer" style="padding: 0; border: none; margin-top: 24px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditScheduledModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION & DATA MANAGEMENT
+        // ============================================
+        
+        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwaqDxzMNCdoJp-FWW8SjkIZWHF2nmGwtYQIqwrFntTK-8mS61ucTBI7mGwRXgyhz0/exec";
+        
+        function initData() {
+            const keys = ['finance', 'routine', 'needs', 'memo', 'scheduledReminders'];
+            keys.forEach(key => {
+                if (!localStorage.getItem(key)) {
+                    localStorage.setItem(key, JSON.stringify([]));
+                }
+            });
+        }
+        
+        function getData(key) {
+            return JSON.parse(localStorage.getItem(key) || '[]');
+        }
+        
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+        
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.nav-btn').classList.add('active');
+            
+            if (sectionId === 'dashboard') updateDashboard();
+            if (sectionId === 'scheduled') renderScheduledReminders();
+        }
+        
+        // ============================================
+        // NOTIFICATIONS
+        // ============================================
+        
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            container.appendChild(notif);
+            
+            setTimeout(() => notif.classList.add('show'), 10);
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => notif.remove(), 400);
+            }, 3000);
+        }
+        
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        
+        function formatDateTime(dateString, timeString) {
+            const date = new Date(dateString + 'T' + timeString);
+            return date.toLocaleString('id-ID', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric'
+            });
+        }
+        
+        // ============================================
+        // SCHEDULED REMINDERS SYSTEM
+        // ============================================
+        
+        function openScheduledModal() {
+            document.getElementById('scheduledModal').classList.add('active');
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('schDate').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('schTime').value = '09:00';
+        }
+        
+        function closeScheduledModal() {
+            document.getElementById('scheduledModal').classList.remove('active');
+            document.getElementById('scheduledForm').reset();
+        }
+        
+        function openEditScheduledModal() {
+            document.getElementById('editScheduledModal').classList.add('active');
+        }
+        
+        function closeEditScheduledModal() {
+            document.getElementById('editScheduledModal').classList.remove('active');
+        }
+        
+        function saveScheduledReminder(event) {
+            event.preventDefault();
+            
+            const date = document.getElementById('schDate').value;
+            const time = document.getElementById('schTime').value;
+            const dateTime = new Date(date + 'T' + time);
+            
+            if (dateTime <= new Date()) {
+                showNotification('Waktu pengingat harus di masa depan!', 'error');
+                return;
+            }
+            
+            const reminder = {
+                id: Date.now(),
+                title: document.getElementById('schTitle').value,
+                date: date,
+                time: time,
+                message: document.getElementById('schMessage').value,
+                type: document.getElementById('schType').value,
+                repeat: document.getElementById('schRepeat').value,
+                status: 'pending', // pending, sent, failed
+                sentAt: null,
+                createdAt: new Date().toLocaleString('id-ID')
+            };
+            
+            const reminders = getData('scheduledReminders');
+            reminders.push(reminder);
+            saveData('scheduledReminders', reminders);
+            
+            closeScheduledModal();
+            renderScheduledReminders();
+            updateDashboard();
+            showNotification('Pengingat berhasil dijadwalkan! 📧');
+            
+            // Schedule immediate check
+            checkDueReminders();
+        }
+        
+        function editScheduledReminder(id) {
+            const reminders = getData('scheduledReminders');
+            const reminder = reminders.find(r => r.id === id);
+            if (!reminder) return;
+            
+            document.getElementById('editSchId').value = id;
+            document.getElementById('editSchTitle').value = reminder.title;
+            document.getElementById('editSchDate').value = reminder.date;
+            document.getElementById('editSchTime').value = reminder.time;
+            document.getElementById('editSchMessage').value = reminder.message;
+            document.getElementById('editSchType').value = reminder.type;
+            document.getElementById('editSchRepeat').value = reminder.repeat || 'never';
+            
+            openEditScheduledModal();
+        }
+        
+        function updateScheduledReminder(event) {
+            event.preventDefault();
+            
+            const id = parseInt(document.getElementById('editSchId').value);
+            const date = document.getElementById('editSchDate').value;
+            const time = document.getElementById('editSchTime').value;
+            const dateTime = new Date(date + 'T' + time);
+            
+            if (dateTime <= new Date()) {
+                showNotification('Waktu pengingat harus di masa depan!', 'error');
+                return;
+            }
+            
+            const reminders = getData('scheduledReminders');
+            const index = reminders.findIndex(r => r.id === id);
+            
+            if (index !== -1) {
+                reminders[index] = {
+                    ...reminders[index],
+                    title: document.getElementById('editSchTitle').value,
+                    date: date,
+                    time: time,
+                    message: document.getElementById('editSchMessage').value,
+                    type: document.getElementById('editSchType').value,
+                    repeat: document.getElementById('editSchRepeat').value,
+                    status: 'pending',
+                    sentAt: null
+                };
+                
+                saveData('scheduledReminders', reminders);
+                closeEditScheduledModal();
+                renderScheduledReminders();
+                updateDashboard();
+                showNotification('Pengingat berhasil diperbarui!');
+            }
+        }
+        
+        function deleteScheduledReminder(id) {
+            if (!confirm('Hapus pengingat ini?')) return;
+            
+            const reminders = getData('scheduledReminders').filter(r => r.id !== id);
+            saveData('scheduledReminders', reminders);
+            renderScheduledReminders();
+            updateDashboard();
+            showNotification('Pengingat dihapus');
+        }
+        
+        function testSendReminder(id) {
+            const reminders = getData('scheduledReminders');
+            const reminder = reminders.find(r => r.id === id);
+            if (!reminder) return;
+            
+            sendScheduledEmail(reminder);
+            showNotification('Test email dikirim!', 'info');
+        }
+        
+        function getCountdownText(date, time) {
+            const target = new Date(date + 'T' + time);
+            const now = new Date();
+            const diffMs = target - now;
+            
+            if (diffMs <= 0) return 'Sedang dikirim...';
+            
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (diffDays > 0) return `${diffDays} hari ${diffHours} jam lagi`;
+            if (diffHours > 0) return `${diffHours} jam ${diffMins} menit lagi`;
+            return `${diffMins} menit lagi`;
+        }
+        
+        function getCardClassByType(type) {
+            switch(type) {
+                case 'urgent': return 'urgent';
+                case 'important': return 'warning';
+                default: return 'success';
+            }
+        }
+        
+        function renderScheduledReminders() {
+            const reminders = getData('scheduledReminders')
+                .sort((a, b) => new Date(a.date + 'T' + a.time) - new Date(b.date + 'T' + b.time));
+            
+            const container = document.getElementById('scheduledRemindersList');
+            
+            if (reminders.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-card" style="padding: 60px; text-align: center; width: 100%;">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">📧</div>
+                        <h3 style="margin-bottom: 12px; color: var(--text-primary);">Belum Ada Pengingat</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                            Buat pengingat terjadwal untuk dikirim otomatis ke email Anda
+                        </p>
+                        <button class="btn btn-primary" onclick="openScheduledModal()">
+                            <span>➕</span> Buat Pengingat Pertama
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            reminders.forEach(reminder => {
+                const cardClass = getCardClassByType(reminder.type);
+                const statusClass = reminder.status;
+                const countdown = getCountdownText(reminder.date, reminder.time);
+                const isUrgent = countdown.includes('menit') && !countdown.includes('jam') && reminder.status === 'pending';
+                
+                const typeLabels = {
+                    'normal': '🔵 Normal',
+                    'important': '🟡 Penting',
+                    'urgent': '🔴 Mendesak'
+                };
+                
+                const repeatLabels = {
+                    'never': 'Sekali',
+                    'daily': 'Harian',
+                    'weekly': 'Mingguan',
+                    'monthly': 'Bulanan'
+                };
+                
+                html += `
+                    <div class="scroll-item">
+                        <div class="glass-card scheduled-reminder-card ${cardClass} ${reminder.status === 'sent' ? 'sent' : ''}">
+                            <span class="reminder-status-badge ${statusClass}">
+                                ${reminder.status === 'sent' ? '✓ Terkirim' : '⏳ Menunggu'}
+                            </span>
+                            
+                            <div class="scheduled-title">${reminder.title}</div>
+                            
+                            <div class="scheduled-datetime">
+                                <span>📅</span>
+                                <span>${formatDateTime(reminder.date, reminder.time)}</span>
+                            </div>
+                            
+                            <div class="scheduled-countdown ${isUrgent ? 'urgent' : ''}">
+                                <span>⏳</span> ${countdown}
+                            </div>
+                            
+                            <div class="scheduled-content">
+                                <div style="font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">📧 Pesan Email:</div>
+                                ${reminder.message}
+                            </div>
+                            
+                            <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                                <span style="font-size: 0.8rem; padding: 4px 10px; background: rgba(99,102,241,0.1); border-radius: 20px; color: var(--primary);">
+                                    ${typeLabels[reminder.type]}
+                                </span>
+                                <span style="font-size: 0.8rem; padding: 4px 10px; background: rgba(0,0,0,0.05); border-radius: 20px; color: var(--text-secondary);">
+                                    🔄 ${repeatLabels[reminder.repeat || 'never']}
+                                </span>
+                            </div>
+                            
+                            <div class="scheduled-actions">
+                                ${reminder.status === 'pending' ? `
+                                    <button class="btn-icon-small test" onclick="testSendReminder(${reminder.id})" title="Test Kirim">📧</button>
+                                ` : ''}
+                                <button class="btn-icon-small" onclick="editScheduledReminder(${reminder.id})" title="Edit">✏️</button>
+                                <button class="btn-icon-small delete" onclick="deleteScheduledReminder(${reminder.id})" title="Hapus">🗑️</button>
+                            </div>
+                            
+                            ${reminder.sentAt ? `
+                                <div style="margin-top: 12px; font-size: 0.8rem; color: var(--secondary); font-weight: 600;">
+                                    ✓ Terkirim pada: ${reminder.sentAt}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Add "Add New" card
+            html += `
+                <div class="scroll-item">
+                    <div class="glass-card add-reminder-card" onclick="openScheduledModal()">
+                        <div class="add-reminder-icon">➕</div>
+                        <div class="add-reminder-text">Buat Pengingat Baru</div>
+                        <div class="add-reminder-subtext">Jadwalkan pengingat email otomatis</div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        // ============================================
+        // AUTOMATED EMAIL SENDER
+        // ============================================
+        
+        async function sendScheduledEmail(reminder) {
+            if (WEBHOOK_URL === "PASTE_URL_APPS_SCRIPT_DI_SINI") {
+                console.log('Webhook URL belum diisi');
+                return false;
+            }
+            
+            const data = {
+                jenisCatatan: `⏰ Pengingat: ${reminder.title}`,
+                isiCatatan: reminder.message,
+                waktuInput: new Date().toLocaleString('id-ID'),
+                tipe: reminder.type,
+                jadwal: formatDateTime(reminder.date, reminder.time)
+            };
+            
+            try {
+                await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                return true;
+            } catch (error) {
+                console.error('Error sending email:', error);
+                return false;
+            }
+        }
+        
+        function checkDueReminders() {
+            const reminders = getData('scheduledReminders');
+            const now = new Date();
+            let updated = false;
+            
+            reminders.forEach((reminder, index) => {
+                if (reminder.status !== 'pending') return;
+                
+                const scheduledTime = new Date(reminder.date + 'T' + reminder.time);
+                const diffMs = scheduledTime - now;
+                
+                // Check if it's time to send (within 1 minute window)
+                if (diffMs <= 60000 && diffMs > -300000) { // 1 min before to 5 mins after
+                    // Send email
+                    sendScheduledEmail(reminder).then(success => {
+                        if (success) {
+                            reminders[index].status = 'sent';
+                            reminders[index].sentAt = new Date().toLocaleString('id-ID');
+                            
+                            // Handle repeat
+                            if (reminder.repeat && reminder.repeat !== 'never') {
+                                const nextDate = calculateNextDate(reminder.date, reminder.repeat);
+                                reminders.push({
+                                    ...reminder,
+                                    id: Date.now(),
+                                    date: nextDate,
+                                    status: 'pending',
+                                    sentAt: null,
+                                    createdAt: new Date().toLocaleString('id-ID')
+                                });
+                            }
+                            
+                            saveData('scheduledReminders', reminders);
+                            renderScheduledReminders();
+                            updateDashboard();
+                            showNotification(`📧 Pengingat "${reminder.title}" terkirim!`);
+                        } else {
+                            reminders[index].status = 'failed';
+                            saveData('scheduledReminders', reminders);
+                        }
+                    });
+                    
+                    updated = true;
+                }
+            });
+            
+            if (updated) {
+                saveData('scheduledReminders', reminders);
+            }
+            
+            updateNextReminderBanner();
+        }
+        
+        function calculateNextDate(currentDate, repeat) {
+            const date = new Date(currentDate);
+            switch(repeat) {
+                case 'daily':
+                    date.setDate(date.getDate() + 1);
+                    break;
+                case 'weekly':
+                    date.setDate(date.getDate() + 7);
+                    break;
+                case 'monthly':
+                    date.setMonth(date.getMonth() + 1);
+                    break;
+            }
+            return date.toISOString().split('T')[0];
+        }
+        
+        function updateNextReminderBanner() {
+            const reminders = getData('scheduledReminders')
+                .filter(r => r.status === 'pending')
+                .sort((a, b) => new Date(a.date + 'T' + a.time) - new Date(b.date + 'T' + b.time));
+            
+            const banner = document.getElementById('nextReminderBanner');
+            
+            if (reminders.length === 0) {
+                banner.style.display = 'none';
+                return;
+            }
+            
+            const next = reminders[0];
+            banner.style.display = 'flex';
+            document.getElementById('nextReminderTitle').textContent = next.title;
+            document.getElementById('nextReminderTime').textContent = next.time;
+            document.getElementById('nextReminderDate').textContent = formatDate(next.date);
+        }
+        
+        // ============================================
+        // QUICK EDIT FINANCE
+        // ============================================
+        
+        function quickAddIncome() {
+            const amount = parseInt(document.getElementById('quickIncomeAmount').value);
+            const note = document.getElementById('quickIncomeNote').value;
+            
+            if (!amount || !note) {
+                showNotification('Mohon isi jumlah dan keterangan!', 'error');
+                return;
+            }
+            
+            const finance = getData('finance');
+            finance.unshift({
+                id: Date.now(),
+                type: 'income',
+                amount: amount,
+                note: note,
+                date: new Date().toLocaleString('id-ID')
+            });
+            
+            saveData('finance', finance);
+            
+            document.getElementById('quickIncomeAmount').value = '';
+            document.getElementById('quickIncomeNote').value = '';
+            
+            updateDashboard();
+            showNotification(`Pemasukan ${formatRupiah(amount)} ditambahkan!`);
+        }
+        
+        function quickAddExpense() {
+            const amount = parseInt(document.getElementById('quickExpenseAmount').value);
+            const note = document.getElementById('quickExpenseNote').value;
+            
+            if (!amount || !note) {
+                showNotification('Mohon isi jumlah dan keterangan!', 'error');
+                return;
+            }
+            
+            const finance = getData('finance');
+            finance.unshift({
+                id: Date.now(),
+                type: 'expense',
+                amount: amount,
+                note: note,
+                date: new Date().toLocaleString('id-ID')
+            });
+            
+            saveData('finance', finance);
+            
+            document.getElementById('quickExpenseAmount').value = '';
+            document.getElementById('quickExpenseNote').value = '';
+            
+            updateDashboard();
+            showNotification(`Pengeluaran ${formatRupiah(amount)} ditambahkan!`);
+        }
+        
+        // ============================================
+        // ROUTINE FUNCTIONS
+        // ============================================
+        
+        function addRoutine(event) {
+            event.preventDefault();
+            const name = document.getElementById('routineName').value;
+            const routine = getData('routine');
+            
+            routine.push({
+                id: Date.now(),
+                name: name,
+                completed: false,
+                date: new Date().toLocaleDateString('id-ID')
+            });
+            
+            saveData('routine', routine);
+            document.getElementById('routineForm').reset();
+            renderRoutine();
+            updateDashboard();
+            showNotification('Rutinitas ditambahkan!');
+        }
+        
+        function renderRoutine() {
+            const routine = getData('routine');
+            const list = document.getElementById('routineList');
+            
+            if (routine.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                                                <div class="empty-state-icon">✅</div>
+                        <p>Belum ada kegiatan</p>
+                    </li>
+                `;
+                return;
+            }
+            
+            list.innerHTML = routine.map(item => `
+                <li class="item ${item.completed ? 'completed' : ''}">
+                    <div class="checkbox-wrapper">
+                        <div class="custom-checkbox ${item.completed ? 'checked' : ''}" onclick="toggleRoutine(${item.id})"></div>
+                        <span class="item-text">${item.name}</span>
+                    </div>
+                    <button class="btn-icon-small delete" onclick="deleteRoutine(${item.id})" title="Hapus">🗑️</button>
+                </li>
+            `).join('');
+        }
+        
+        function toggleRoutine(id) {
+            const routine = getData('routine');
+            const item = routine.find(r => r.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveData('routine', routine);
+                renderRoutine();
+                updateDashboard();
+                showNotification(item.completed ? 'Rutinitas selesai! ✅' : 'Rutinitas dibatalkan');
+            }
+        }
+        
+        function deleteRoutine(id) {
+            if (!confirm('Hapus rutinitas ini?')) return;
+            const routine = getData('routine').filter(r => r.id !== id);
+            saveData('routine', routine);
+            renderRoutine();
+            updateDashboard();
+            showNotification('Rutinitas dihapus');
+        }
+        
+        // ============================================
+        // NEEDS FUNCTIONS
+        // ============================================
+        
+        function addNeed(event) {
+            event.preventDefault();
+            const name = document.getElementById('needName').value;
+            const category = document.getElementById('needCategory').value || 'Umum';
+            const needs = getData('needs');
+            
+            needs.push({
+                id: Date.now(),
+                name: name,
+                category: category,
+                purchased: false,
+                date: new Date().toLocaleDateString('id-ID')
+            });
+            
+            saveData('needs', needs);
+            document.getElementById('needsForm').reset();
+            renderNeeds();
+            updateDashboard();
+            showNotification('Kebutuhan ditambahkan!');
+        }
+        
+        function renderNeeds() {
+            const needs = getData('needs');
+            const list = document.getElementById('needsList');
+            
+            if (needs.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <p>Belum ada kebutuhan</p>
+                    </li>
+                `;
+                return;
+            }
+            
+            list.innerHTML = needs.map(item => `
+                <li class="item ${item.purchased ? 'completed' : ''}">
+                    <div class="checkbox-wrapper">
+                        <div class="custom-checkbox ${item.purchased ? 'checked' : ''}" onclick="toggleNeed(${item.id})"></div>
+                        <div>
+                            <div class="item-text">${item.name}</div>
+                            <small style="color: var(--text-light);">${item.category}</small>
+                        </div>
+                    </div>
+                    <button class="btn-icon-small delete" onclick="deleteNeed(${item.id})" title="Hapus">🗑️</button>
+                </li>
+            `).join('');
+        }
+        
+        function toggleNeed(id) {
+            const needs = getData('needs');
+            const item = needs.find(n => n.id === id);
+            if (item) {
+                item.purchased = !item.purchased;
+                saveData('needs', needs);
+                renderNeeds();
+                updateDashboard();
+                showNotification(item.purchased ? 'Item dibeli! ✅' : 'Item belum dibeli');
+            }
+        }
+        
+        function deleteNeed(id) {
+            if (!confirm('Hapus kebutuhan ini?')) return;
+            const needs = getData('needs').filter(n => n.id !== id);
+            saveData('needs', needs);
+            renderNeeds();
+            updateDashboard();
+            showNotification('Kebutuhan dihapus');
+        }
+        
+        // ============================================
+        // MEMO FUNCTIONS
+        // ============================================
+        
+        function addMemo(event) {
+            event.preventDefault();
+            const title = document.getElementById('memoTitle').value;
+            const content = document.getElementById('memoContent').value;
+            const memo = getData('memo');
+            
+            memo.unshift({
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: new Date().toLocaleString('id-ID')
+            });
+            
+            saveData('memo', memo);
+            document.getElementById('memoForm').reset();
+            renderMemo();
+            showNotification('Memo disimpan!');
+        }
+        
+        function renderMemo() {
+            const memo = getData('memo');
+            const list = document.getElementById('memoList');
+            
+            if (memo.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Belum ada memo</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = memo.map(item => `
+                <div class="glass-card" style="padding: 20px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                        <h4 style="color: var(--text-primary); font-size: 1.1rem;">${item.title}</h4>
+                        <button class="btn-icon-small delete" onclick="deleteMemo(${item.id})" title="Hapus">🗑️</button>
+                    </div>
+                    <p style="color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap;">${item.content}</p>
+                    <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-light);">
+                        🕐 ${item.date}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function deleteMemo(id) {
+            if (!confirm('Hapus memo ini?')) return;
+            const memo = getData('memo').filter(m => m.id !== id);
+            saveData('memo', memo);
+            renderMemo();
+            showNotification('Memo dihapus');
+        }
+        
+        // ============================================
+        // DASHBOARD UPDATE
+        // ============================================
+        
+        function updateDashboard() {
+            // Finance
+            const finance = getData('finance');
+            const income = finance.filter(f => f.type === 'income').reduce((sum, f) => sum + f.amount, 0);
+            const expense = finance.filter(f => f.type === 'expense').reduce((sum, f) => sum + f.amount, 0);
+            
+            document.getElementById('dashboardIncome').textContent = formatRupiah(income);
+            document.getElementById('dashboardExpense').textContent = formatRupiah(expense);
+            document.getElementById('dashboardBalance').textContent = formatRupiah(income - expense);
+            
+            // Routine
+            const routine = getData('routine');
+            const completedRoutine = routine.filter(r => r.completed).length;
+            document.getElementById('dashboardRoutine').textContent = `${completedRoutine}/${routine.length}`;
+            
+            // Needs
+            const needs = getData('needs');
+            const unboughtNeeds = needs.filter(n => !n.purchased).length;
+            document.getElementById('dashboardNeeds').textContent = unboughtNeeds;
+            
+            // Scheduled
+            const scheduled = getData('scheduledReminders').filter(r => r.status === 'pending').length;
+            document.getElementById('dashboardScheduled').textContent = scheduled;
+            
+            // Update next reminder banner
+            updateNextReminderBanner();
+        }
+        
+        // ============================================
+        // FINANCE RENDER
+        // ============================================
+        
+        function renderFinance() {
+            const finance = getData('finance');
+            const list = document.getElementById('financeList');
+            
+            if (finance.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <div class="empty-state-icon">💰</div>
+                        <p>Belum ada transaksi</p>
+                    </li>
+                `;
+                return;
+            }
+            
+            list.innerHTML = finance.map(item => `
+                <li class="item">
+                    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                        <span style="font-size: 1.5rem;">${item.type === 'income' ? '💵' : '💸'}</span>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">${item.note}</div>
+                            <small style="color: var(--text-light);">${item.date}</small>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 700; color: ${item.type === 'income' ? 'var(--secondary)' : 'var(--danger)'};">
+                            ${item.type === 'income' ? '+' : '-'} ${formatRupiah(item.amount)}
+                        </div>
+                        <button class="btn-icon-small delete" onclick="deleteFinance(${item.id})" title="Hapus" style="margin-top: 4px;">🗑️</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+        
+        function deleteFinance(id) {
+            if (!confirm('Hapus transaksi ini?')) return;
+            const finance = getData('finance').filter(f => f.id !== id);
+            saveData('finance', finance);
+            renderFinance();
+            updateDashboard();
+            showNotification('Transaksi dihapus');
+        }
+        
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            updateDashboard();
+            renderRoutine();
+            renderNeeds();
+            renderMemo();
+            renderFinance();
+            renderScheduledReminders();
+            
+            // Check reminders every minute
+            setInterval(checkDueReminders, 60000);
+            
+            // Initial check
+            checkDueReminders();
+            
+            // Set active nav button based on hash
+            const hash = window.location.hash.slice(1) || 'dashboard';
+            const navBtn = document.querySelector(`[onclick="showSection('${hash}')"]`);
+            if (navBtn) {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                navBtn.classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                const section = document.getElementById(hash);
+                if (section) section.classList.add('active');
+            }
+        });
+        
+        // Handle escape key to close modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeScheduledModal();
+                closeEditScheduledModal();
+            }
+        });
+        
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
